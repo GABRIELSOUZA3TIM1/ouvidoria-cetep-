@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ouvidoria CETEP LNAB</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --cetep-azul: #004AAD;
+      --cetep-vermelho: #E30613;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    h1, h2, h3, h4, label {
+      color: var(--cetep-azul);
+    }
+
+    .btn-primary {
+      background-color: var(--cetep-azul) !important;
+      border-color: var(--cetep-azul) !important;
+    }
+
+    .btn-danger {
+      background-color: var(--cetep-vermelho) !important;
+      border-color: var(--cetep-vermelho) !important;
+    }
+
+    .dark-theme {
+      background-color: #121212;
+      color: #f5f5f5;
+    }
+
+    .dark-theme .card {
+      background-color: #1e1e1e;
+      color: #f5f5f5;
+    }
+
+    .dark-theme h1, 
+    .dark-theme h2, 
+    .dark-theme h3, 
+    .dark-theme h4, 
+    .dark-theme label {
+      color: #f5f5f5;
+    }
+
+    .dark-theme .btn-outline-secondary {
+      border-color: #ccc;
+      color: #f5f5f5;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container mt-3">
+
+    <!-- Cabeçalho -->
+    <header class="text-center my-3">
+      <img 
+  src="https://upload.wikimedia.org/wikipedia/commons/4/47/Logo_Governo_da_Bahia_2023.png" 
+  alt="Logo Governo da Bahia" 
+  width="180" 
+  class="rounded-circle mb-3">     
+    <h2>📢 Ouvidoria CETEP LNAB</h2>
+    </header>
+
+    <!-- Botão de alternância de tema -->
+    <div class="text-end mb-3">
+      <button id="toggleTheme" class="btn btn-outline-secondary btn-sm">🌙 Tema Escuro</button>
+    </div>
+
+    <!-- Menu inicial -->
+    <div class="d-grid gap-2 col-8 mx-auto mb-4">
+      <button class="btn btn-primary" onclick="mostrarSecao('registro')">➕ Registrar Manifestação</button>
+      <button class="btn btn-secondary" onclick="mostrarSecao('consulta')">🔍 Consultar por Protocolo</button>
+      <button class="btn btn-info text-white" onclick="mostrarSecao('consultaCPF')">🧾 Consultar por CPF</button>
+      <button class="btn btn-danger" onclick="mostrarSecao('adminLogin')">🔐 Acesso do Administrador</button>
+    </div>
+
+    <!-- Formulário de Registro -->
+    <div id="registro" class="card shadow-sm p-4 mb-4 hidden">
+      <h4>Registrar Manifestação</h4>
+      <form id="formRegistro">
+        <div class="mb-3">
+          <label for="nome" class="form-label">Nome (deixe em branco para denúncia anônima)</label>
+          <input type="text" id="nome" name="nome" class="form-control" placeholder="Digite seu nome">
+        </div>
+        <div class="mb-3">
+          <label for="cpf" class="form-label">CPF</label>
+          <input type="text" id="cpf" name="cpf" class="form-control" placeholder="Digite seu CPF" required>
+        </div>
+        <div class="mb-3">
+          <label for="tipo" class="form-label">Tipo de Manifestação</label>
+          <select id="tipo" name="tipo" class="form-select" required>
+            <option value="" disabled selected>Selecione...</option>
+            <option value="elogio">Elogio</option>
+            <option value="sugestao">Sugestão</option>
+            <option value="reclamacao">Reclamação</option>
+            <option value="denuncia">Denúncia</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="descricao" class="form-label">Descrição</label>
+          <textarea id="descricao" name="descricao" class="form-control" rows="3" placeholder="Digite aqui..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-success">Enviar</button>
+        <button type="reset" class="btn btn-outline-secondary">Limpar</button>
+      </form>
+    </div>
+
+    <!-- Consulta por Protocolo -->
+    <div id="consulta" class="card shadow-sm p-4 mb-4 hidden">
+      <h4>Consultar Manifestação por Protocolo</h4>
+      <form id="formConsulta">
+        <div class="mb-3">
+          <label for="protocolo" class="form-label">Número do Protocolo</label>
+          <input type="text" id="protocolo" name="protocolo" class="form-control" placeholder="Digite o protocolo" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Consultar</button>
+      </form>
+      <div id="resultadoConsulta" class="mt-3"></div>
+    </div>
+
+    <!-- Consulta por CPF -->
+    <div id="consultaCPF" class="card shadow-sm p-4 mb-4 hidden">
+      <h4>Consultar Manifestação por CPF</h4>
+      <form id="formConsultaCPF">
+        <div class="mb-3">
+          <label for="cpfBusca" class="form-label">CPF</label>
+          <input type="text" id="cpfBusca" name="cpfBusca" class="form-control" placeholder="Digite o CPF" required>
+        </div>
+        <button type="submit" class="btn btn-info text-white">Consultar</button>
+      </form>
+      <div id="resultadoConsultaCPF" class="mt-3"></div>
+    </div>
+
+    <!-- Login do Administrador -->
+    <div id="adminLogin" class="card shadow-sm p-4 mb-4 hidden">
+      <h4>🔐 Acesso do Administrador</h4>
+      <form id="formAdminLogin">
+        <div class="mb-3">
+          <label for="usuarioAdmin" class="form-label">Usuário</label>
+          <input type="text" id="usuarioAdmin" class="form-control" placeholder="Digite o usuário" required>
+        </div>
+        <div class="mb-3">
+          <label for="senhaAdmin" class="form-label">Senha</label>
+          <input type="password" id="senhaAdmin" class="form-control" placeholder="Digite a senha" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Entrar</button>
+      </form>
+      <div id="erroLogin" class="text-danger mt-2"></div>
+    </div>
+
+    <!-- Painel do Administrador -->
+    <div id="painelAdmin" class="card shadow-sm p-4 mb-4 hidden">
+      <h4>📋 Painel do Administrador</h4>
+      <div id="listaManifestacoes" class="mt-3"></div>
+      <button class="btn btn-outline-danger mt-3" onclick="logoutAdmin()">Sair</button>
+    </div>
+
+    <!-- Confirmação -->
+    <div id="confirmacao" class="card shadow-sm p-4 mb-4 hidden text-center">
+      <h4 class="text-success">✅ Manifestação registrada com sucesso!</h4>
+      <p id="protocoloGerado"></p>
+      <button class="btn btn-primary" onclick="mostrarSecao('registro')">➕ Nova Manifestação</button>
+      <button class="btn btn-secondary" onclick="mostrarSecao('consulta')">🔍 Consultar Protocolo</button>
+    </div>
+
+  </div>
+
+  <script>
+    // -------------------- TEMA --------------------
+    const toggleThemeBtn = document.getElementById("toggleTheme");
+    const body = document.body;
+
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark") {
+      body.classList.add("dark-theme");
+      toggleThemeBtn.textContent = "☀️ Tema Claro";
+    }
+
+    toggleThemeBtn.addEventListener("click", () => {
+      body.classList.toggle("dark-theme");
+      const isDark = body.classList.contains("dark-theme");
+      toggleThemeBtn.textContent = isDark ? "☀️ Tema Claro" : "🌙 Tema Escuro";
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    });
+
+    // -------------------- SISTEMA --------------------
+    let manifestacoes = JSON.parse(localStorage.getItem("manifestacoes")) || {};
+
+    function salvarManifestacoes() {
+      localStorage.setItem("manifestacoes", JSON.stringify(manifestacoes));
+    }
+
+    function mostrarSecao(secao) {
+      document.querySelectorAll('.card').forEach(div => div.classList.add('hidden'));
+      document.getElementById(secao).classList.remove('hidden');
+    }
+
+    function gerarProtocolo() {
+      return "PROTO-" + Math.floor(Math.random() * 100000);
+    }
+
+    // Registro
+    document.getElementById('formRegistro').addEventListener('submit', e => {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value || "Anônimo";
+      const cpf = document.getElementById('cpf').value.trim();
+      const tipo = document.getElementById('tipo').value;
+      const descricao = document.getElementById('descricao').value;
+      const protocolo = gerarProtocolo();
+
+      manifestacoes[protocolo] = { nome, cpf, tipo, descricao };
+      salvarManifestacoes();
+
+      e.target.reset();
+      document.getElementById('protocoloGerado').innerHTML =
+        `Seu número de protocolo é: <strong>${protocolo}</strong><br>Guarde-o para futuras consultas.`;
+
+      mostrarSecao('confirmacao');
+    });
+
+    // Consulta por Protocolo
+    document.getElementById('formConsulta').addEventListener('submit', e => {
+      e.preventDefault();
+      const protocolo = document.getElementById('protocolo').value.trim();
+      const resultadoDiv = document.getElementById('resultadoConsulta');
+      const m = manifestacoes[protocolo];
+
+      if (m) {
+        resultadoDiv.innerHTML = `
+          <div class="alert alert-success">
+            <h5>📌 Protocolo: ${protocolo}</h5>
+            <p><strong>Nome:</strong> ${m.nome}</p>
+            <p><strong>CPF:</strong> ${m.cpf}</p>
+            <p><strong>Tipo:</strong> ${m.tipo}</p>
+            <p><strong>Descrição:</strong> ${m.descricao}</p>
+          </div>`;
+      } else {
+        resultadoDiv.innerHTML = `<div class="alert alert-danger">❌ Protocolo não encontrado.</div>`;
+      }
+    });
+
+    // Consulta por CPF
+    document.getElementById('formConsultaCPF').addEventListener('submit', e => {
+      e.preventDefault();
+      const cpfBusca = document.getElementById('cpfBusca').value.trim();
+      const resultadoDiv = document.getElementById('resultadoConsultaCPF');
+      const encontrados = Object.entries(manifestacoes).filter(([_, m]) => m.cpf === cpfBusca);
+
+      if (encontrados.length > 0) {
+        resultadoDiv.innerHTML = encontrados.map(([proto, m]) => `
+          <div class="alert alert-info">
+            <h5>📌 Protocolo: ${proto}</h5>
+            <p><strong>Tipo:</strong> ${m.tipo}</p>
+            <p><strong>Descrição:</strong> ${m.descricao}</p>
+          </div>`).join('');
+      } else {
+        resultadoDiv.innerHTML = `<div class="alert alert-warning">⚠️ Nenhuma manifestação encontrada para este CPF.</div>`;
+      }
+    });
+
+    // -------------------- ADMIN --------------------
+    const adminUser = "admin";
+    const adminPass = "1234";
+
+    document.getElementById('formAdminLogin').addEventListener('submit', e => {
+      e.preventDefault();
+      const user = document.getElementById('usuarioAdmin').value;
+      const pass = document.getElementById('senhaAdmin').value;
+
+      if (user === adminUser && pass === adminPass) {
+        document.getElementById('erroLogin').textContent = "";
+        mostrarSecao('painelAdmin');
+        carregarPainelAdmin();
+      } else {
+        document.getElementById('erroLogin').textContent = "❌ Usuário ou senha incorretos.";
+      }
+    });
+
+    function carregarPainelAdmin() {
+      const lista = document.getElementById('listaManifestacoes');
+      if (Object.keys(manifestacoes).length === 0) {
+        lista.innerHTML = `<div class="alert alert-warning">Nenhuma manifestação registrada.</div>`;
+        return;
+      }
+
+      lista.innerHTML = Object.entries(manifestacoes).map(([proto, m]) => `
+        <div class="border rounded p-2 mb-2">
+          <strong>Protocolo:</strong> ${proto}<br>
+          <strong>Nome:</strong> ${m.nome}<br>
+          <strong>CPF:</strong> ${m.cpf}<br>
+          <strong>Tipo:</strong> ${m.tipo}<br>
+          <strong>Descrição:</strong> ${m.descricao}
+        </div>
+      `).join('');
+    }
+
+    function logoutAdmin() {
+      mostrarSecao('adminLogin');
+    }
+  </script>
+</body>
+</html>
